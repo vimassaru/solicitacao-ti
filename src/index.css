@@ -1,0 +1,94 @@
+@import 'tailwindcss';
+
+/* Floresta: verde-musgo com terracota de destaque */
+:root {
+  --bg: #f5f7f3;
+  --surface: #ffffff;
+  --fg: #1a2420;
+  --muted: #5e6b63;
+  --line: #dde4dc;
+  --primary: #2f6b4f;
+  --primary-fg: #ffffff;
+  --support: #7a9e7e;
+  --accent: #c4663a;
+  --accent-fg: #ffffff;
+  --soft: #e3eee6;
+  --danger: #a8372c;
+  --warn: #8a5a12;
+  --warn-soft: #f3e4c6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0f1612;
+    --surface: #17211b;
+    --fg: #e4ede7;
+    --muted: #92a397;
+    --line: #25342b;
+    --primary: #6fbf96;
+    --primary-fg: #0a1d14;
+    --support: #8fb894;
+    --accent: #e58a5e;
+    --accent-fg: #2a1204;
+    --soft: #1b2e24;
+    --danger: #ee8b7f;
+    --warn: #e8b865;
+    --warn-soft: #34281a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #0f1612;
+  --surface: #17211b;
+  --fg: #e4ede7;
+  --muted: #92a397;
+  --line: #25342b;
+  --primary: #6fbf96;
+  --primary-fg: #0a1d14;
+  --support: #8fb894;
+  --accent: #e58a5e;
+  --accent-fg: #2a1204;
+  --soft: #1b2e24;
+  --danger: #ee8b7f;
+  --warn: #e8b865;
+  --warn-soft: #34281a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-support: var(--support);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-soft: var(--soft);
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-block: 32px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
