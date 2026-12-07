@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { buildAiPrompt, parseAiAnswer } from '../ai'
-import { MODELS, runLocalModel } from '../browserAi'
+import { LOCAL_AI_ENABLED, MODELS, runLocalModel } from '../browserAi'
 import { useStore } from '../store'
 import type { Draft, Field, FormConfig } from '../types'
 import { btnCls, btnGhostCls, btnSmCls, cardCls, eyebrowCls, hintCls, inputCls, labelCls } from '../ui'
@@ -81,7 +81,7 @@ export function FormView() {
   const [aiMsg, setAiMsg] = useState<{ ok: boolean; lines: string[] } | null>(null)
 
   const [ctx, setCtx] = useState('')
-  const [modelId, setModelId] = useState(MODELS[0].id)
+  const modelId = MODELS[0].id
   const [busy, setBusy] = useState<string | null>(null)
 
   const runLocal = async () => {
@@ -95,12 +95,12 @@ export function FormView() {
       setDraft({ ...draft, ...r.draft }); setSummary(null); setMissing([])
       setAiMsg({ ok: true, lines: [`${r.filled} campo(s) preenchido(s). Revise tudo antes de gerar o resumo.`, ...r.notes] })
     } catch (e) {
-      setAiMsg({ ok: false, lines: [`Não consegui rodar a IA neste navegador (${(e as Error).message}). Use a opção de copiar e colar abaixo.`] })
+      setAiMsg({ ok: false, lines: [`Não consegui rodar a IA neste navegador (${(e as Error).message}). Use "Copiar instruções para IA".`] })
     } finally { setBusy(null) }
   }
 
   const copyPrompt = async () => {
-    try { await navigator.clipboard.writeText(buildAiPrompt(config)); setAiMsg({ ok: true, lines: ['Instruções copiadas. Cole na IA, junto com o contexto da demanda.'] }) }
+    try { await navigator.clipboard.writeText(buildAiPrompt(config, ctx)); setAiMsg({ ok: true, lines: ['Copiado, com a demanda dentro. Cole na sua IA e traga a resposta no passo 3.'] }) }
     catch { setAiMsg({ ok: false, lines: ['Não consegui copiar automaticamente.'] }) }
   }
   const applyAi = () => {
@@ -141,34 +141,35 @@ export function FormView() {
         <button type="button" className={`${btnGhostCls} ${btnSmCls}`} onClick={fillExample}>Preencher exemplo</button>
         <button type="button" className={`${btnGhostCls} ${btnSmCls}`} onClick={() => { clearDraft(); setSummary(null); setMissing([]) }}>Limpar formulário</button>
       </div>
-      <details className={cardCls}>
-        <summary className="cursor-pointer font-semibold">Preencher com IA</summary>
-        <div className="mt-3 flex flex-col gap-3">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="ai-ctx" className={labelCls}>Contexto da demanda<span className={hintCls}>Cole o e-mail, a conversa ou suas anotações. A IA roda no seu navegador e nada sai do seu computador.</span></label>
-            <textarea id="ai-ctx" className={`${inputCls} min-h-28 resize-y`} value={ctx} onChange={(e) => setCtx(e.target.value)} />
-            {MODELS.length > 1 && (
-              <select aria-label="Modelo de IA" className={inputCls} value={modelId} onChange={(e) => setModelId(e.target.value)} disabled={!!busy}>
-                {MODELS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-              </select>
-            )}
-            <p className="text-[13px] text-warn">Experimental: o modelo local é pequeno e erra. Confira todos os campos. Para melhor qualidade, use a IA de sua preferência pelo copiar e colar abaixo.</p>
-            <div className="flex items-center gap-3">
-              <button type="button" className={btnCls} onClick={runLocal} disabled={!!busy || !ctx.trim()}>Preencher com IA no navegador (experimental)</button>
-              {busy && <span role="status" className="text-[13px] text-muted">{busy}</span>}
-            </div>
-          </div>
-          <p className="text-[13px] text-muted">Ou, com outra IA: 1) Copie as instruções e cole na sua IA com o contexto da demanda. 2) Cole aqui a resposta (JSON) e aplique. Depois revise os campos.</p>
-          <div><button type="button" className={`${btnGhostCls} ${btnSmCls}`} onClick={copyPrompt}>Copiar instruções para IA</button></div>
-          <textarea aria-label="Resposta da IA" className={`${inputCls} min-h-28 resize-y font-mono text-[13px]`} placeholder="Cole aqui a resposta da IA" value={aiText} onChange={(e) => setAiText(e.target.value)} />
-          <div><button type="button" className={`${btnGhostCls} ${btnSmCls}`} onClick={applyAi} disabled={!aiText.trim()}>Aplicar resposta da IA</button></div>
-          {aiMsg && (
-            <ul role="status" className={`list-disc pl-5 text-[13px] ${aiMsg.ok ? 'text-muted' : 'text-warn'}`}>
-              {aiMsg.lines.map((l, i) => <li key={i}>{l}</li>)}
-            </ul>
-          )}
+      <section className={cardCls} aria-labelledby="ai-title">
+        <div>
+          <h2 id="ai-title" className="text-base font-semibold">Preencher com IA</h2>
+          <p className="text-[13px] text-muted">Cole a demanda e deixe a IA montar o formulário. Você revisa tudo no final.</p>
         </div>
-      </details>
+        <div>
+          <label htmlFor="ai-ctx" className={labelCls}>1. Cole a demanda<span className={hintCls}>E-mail, conversa ou anotações, do jeito que veio.</span></label>
+          <textarea id="ai-ctx" className={`${inputCls} min-h-28 resize-y`} value={ctx} onChange={(e) => setCtx(e.target.value)} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <span className={labelCls}>2. Gere o preenchimento<span className={hintCls}>Use a IA de sua preferência.</span></span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className={btnCls} onClick={copyPrompt} disabled={!ctx.trim()}>Copiar instruções para IA</button>
+            {LOCAL_AI_ENABLED && <button type="button" className={btnGhostCls} onClick={runLocal} disabled={!!busy || !ctx.trim()}>Rodar aqui (experimental)</button>}
+          </div>
+          <p className="text-[13px] text-muted">O texto copiado já leva a demanda e os campos. Cole na IA e traga a resposta no passo 3.</p>
+          {busy && <p role="status" className="text-[13px] text-muted">{busy}</p>}
+        </div>
+        <div>
+          <label htmlFor="ai-ans" className={labelCls}>3. Cole a resposta da IA<span className={hintCls}>A IA deve responder só com o bloco JSON.</span></label>
+          <textarea id="ai-ans" className={`${inputCls} min-h-24 resize-y font-mono text-[13px]`} value={aiText} onChange={(e) => setAiText(e.target.value)} />
+          <div className="mt-2"><button type="button" className={`${btnGhostCls} ${btnSmCls}`} onClick={applyAi} disabled={!aiText.trim()}>Preencher o formulário</button></div>
+        </div>
+        {aiMsg && (
+          <ul role="status" className={`list-disc pl-5 text-[13px] ${aiMsg.ok ? 'text-muted' : 'text-warn'}`}>
+            {aiMsg.lines.map((l, i) => <li key={i}>{l}</li>)}
+          </ul>
+        )}
+      </section>
       <form noValidate onSubmit={submit} className="flex flex-col gap-5">
         {config.sections.filter((s) => s.fields.length).map((s) => (
           <section key={s.id} className={cardCls}>

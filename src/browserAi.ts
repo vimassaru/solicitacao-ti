@@ -1,6 +1,10 @@
 // IA local: roda no navegador (WebGPU ou WASM) via Transformers.js. Nada sai da máquina.
 // A biblioteca e o modelo só são baixados quando o usuário pede (import dinâmico + cache do navegador).
 
+// Desligado por enquanto: o modelo de 0.5B erra o essencial (ex.: inverteu o resultado esperado).
+// Religar quando houver modelo treinado/melhor.
+export const LOCAL_AI_ENABLED = false
+
 export interface ModelOption {
   id: string
   label: string
